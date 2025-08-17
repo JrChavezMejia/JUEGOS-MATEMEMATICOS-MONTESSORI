@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Juego Lógico Matemático</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --ink: #212529;
+      --muted: #6c757d;
+      --accent: #0d6efd;
+      --good: #198754;
+      --warn: #ffc107;
+      --bad: #dc3545;
+      --card: #ffffff;
+      --highlight: #d1e7dd;
+      --shadow: 0 4px 6px rgba(0,0,0,0.1);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html, body {
+      height: 100%;
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    /* Header */
+    header {
+      padding: 1rem;
+      background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .user-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .user-level {
+      width: 28px;
+      height: 28px;
+      background: white;
+      color: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.875rem;
+    }
+    
+    /* Main container */
+    .container {
+      flex: 1;
+      padding: 1.5rem 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    
+    @media (min-width: 992px) {
+      .container {
+        grid-template-columns: 1fr 300px;
+      }
+    }
+    
+    /* Game area */
+    .game-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+    
+    .card:hover {
+      box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+    }
+    
+    .card-title {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    
+    /* Problem section */
+    .problem-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .problem-statement {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      background: var(--highlight);
+      padding: 1rem;
+      border-radius: var(--radius);
+      border-left: 4px solid var(--accent);
+    }
+    
+    .problem-image {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      margin: 0 auto;
+      display: block;
+    }
+    
+    /* Options */
+    .options-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    
+    .option-btn {
+      padding: 1rem;
+      border: 2px solid #dee2e6;
+      border-radius: var(--radius);
+      background: white;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      font-weight: 500;
+    }
+    
+    .option-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    
+    .option-btn.selected {
+      border-color: var(--accent);
+      background-color: rgba(13, 110, 253, 0.1);
+    }
+    
+    .option-btn.correct {
+      border-color: var(--good);
+      background-color: rgba(25, 135, 84, 0.1);
+    }
+    
+    .option-btn.incorrect {
+      border-color: var(--bad);
+      background-color: rgba(220, 53, 69, 0.1);
+    }
+    
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+    }
+    
+    button {
+      border: none;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    button:hover {
+      background: #0b5ed7;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    
+    .btn-check {
+      background: var(--good);
+    }
+    
+    .btn-check:hover {
+      background: #157347;
+    }
+    
+    .btn-next {
+      background: var(--warn);
+      color: #212529;
+    }
+    
+    .btn-next:hover {
+      background: #ffca2c;
+    }
+    
+    .btn-hint {
+      background: #6c757d;
+    }
+    
+    .btn-hint:hover {
+      background: #5c636a;
+    }
+    
+    /* Feedback */
+    .feedback {
+      padding: 1rem;
+      border-radius: var(--radius);
+      margin-top: 1rem;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .feedback.show {
+      display: block;
+    }
+    
+    .feedback.correct {
+      background: rgba(25, 135, 84, 0.1);
+      border-left: 4px solid var(--good);
+      color: var(--good);
+    }
+    
+    .feedback.incorrect {
+      background: rgba(220, 53, 69, 0.1);
+      border-left: 4px solid var(--bad);
+      color: var(--bad);
+    }
+    
+    .feedback.hint {
+      background: rgba(13, 110, 253, 0.1);
+      border-left: 4px solid var(--accent);
+      color: var(--accent);
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    
+    /* Progress */
+    .progress-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+    
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.75rem;
+      background: #f8f9fa;
+      border-radius: var(--radius);
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Achievements */
+    .achievements-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    
+    .achievement {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      background: #f8f9fa;
+      border-radius: var(--radius);
+      opacity: 0.5;
+    }
+    
+    .achievement.unlocked {
+      opacity: 1;
+      background: rgba(25, 135, 84, 0.1);
+      border-left: 3px solid var(--good);
+    }
+    
+    .achievement-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1rem;
+    }
+    
+    .achievement.unlocked .achievement-icon {
+      background: var(--good);
+    }
+    
+    .achievement-info {
+      flex: 1;
+    }
+    
+    .achievement-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    
+    .achievement-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    
+    /* Footer */
+    footer {
+      background: #212529;
+      color: white;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 0.875rem;
+    }
+    
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    /* Loading */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .user-info {
+        justify-content: center;
+        width: 100%;
+      }
+      
+      .options-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">JLM</div>
+        <h1>Juego Lógico Matemático</h1>
+      </div>
+      <div class="user-info">
+        <div class="user-badge">
+          <div class="user-level" id="userLevel">1</div>
+          <span id="userName">Jugador</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="game-area">
+      <!-- Problem Card -->
+      <div class="card">
+        <h2 class="card-title">Desafío Lógico</h2>
+        <div class="problem-container">
+          <div class="problem-statement" id="problemStatement">
+            Cargando problema...
+          </div>
+          <img src="" alt="" class="problem-image" id="problemImage" style="display: none;">
+        </div>
+      </div>
+      
+      <!-- Options Card -->
+      <div class="card">
+        <h2 class="card-title">Opciones</h2>
+        <div class="options-container" id="optionsContainer">
+          <!-- Options will be inserted here by JavaScript -->
+        </div>
+        
+        <div class="controls">
+          <button class="btn-hint" id="hintBtn">
+            <span class="hint-icon">💡</span> Pista
+          </button>
+          <div>
+            <button class="btn-check" id="checkBtn" disabled>Verificar</button>
+            <button class="btn-next" id="nextBtn" disabled>Siguiente</button>
+          </div>
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+      </div>
+      
+      <!-- Python Playground (hidden) -->
+      <div id="python-playground" style="display: none;"></div>
+    </div>
+    
+    <aside class="sidebar">
+      <!-- Progress Card -->
+      <div class="card">
+        <h2 class="card-title">Tu Progreso</h2>
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-text">
+            <span>Nivel <span id="currentLevel">1</span></span>
+            <span><span id="currentXP">0</span>/<span id="nextLevelXP">100</span> XP</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Stats Card -->
+      <div class="card">
+        <h2 class="card-title">Estadísticas</h2>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-value" id="statCorrect">0</div>
+            <div class="stat-label">Correctas</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statAttempts">0</div>
+            <div class="stat-label">Intentos</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statStreak">0</div>
+            <div class="stat-label">Racha</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statAccuracy">0%</div>
+            <div class="stat-label">Precisión</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Achievements Card -->
+      <div class="card">
+        <h2 class="card-title">Logros</h2>
+        <div class="achievements-list" id="achievementsList">
+          <div class="achievement">
+            <div class="achievement-icon">🏆</div>
+            <div class="achievement-info">
+              <div class="achievement-title">Primeros pasos</div>
+              <div class="achievement-desc">Resuelve tu primer problema</div>
+            </div>
+          </div>
+          <div class="achievement">
+            <div class="achievement-icon">🔥</div>
+            <div class="achievement-info">
+              <div class="achievement-title">Racha de 5</div>
+              <div class="achievement-desc">5 respuestas correctas seguidas</div>
+            </div>
+          </div>
+          <div class="achievement">
+            <div class="achievement-icon">🧠</div>
+            <div class="achievement-info">
+              <div class="achievement-title">Sabio</div>
+              <div class="achievement-desc">10 respuestas correctas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <p>Diseñado por: <strong>Dr. José Rodolfo Chávez Mejía</strong> | Teléfono: <strong>50252133500</strong> | Email: <strong>licjosechavez@yahoo.es</strong></p>
+      <p>© 2025 Todos los derechos reservados</p>
+    </div>
+  </footer>
+
+  <!-- Load pyodide -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
+  
+  <script>
+  // Game State
+  const gameState = {
+    currentProblem: null,
+    selectedOption: null,
+    userData: {
+      name: "Jugador",
+      level: 1,
+      xp: 0,
+      nextLevelXP: 100,
+      correctAnswers: 0,
+      totalAttempts: 0,
+      currentStreak: 0,
+      highestStreak: 0,
+      achievements: {
+        firstProblem: false,
+        streak5: false,
+        correct10: false
+      }
+    },
+    problems: [
+      {
+        id: 1,
+        statement: "Si todos los gatos son mamíferos y todos los mamíferos son animales, ¿qué podemos concluir sobre los gatos?",
+        options: [
+          "Todos los gatos son animales",
+          "Algunos animales son gatos",
+          "Los gatos no son animales",
+          "Ninguna de las anteriores"
+        ],
+        correctIndex: 0,
+        explanation: "Por la transitividad: Si A es B y B es C, entonces A es C.",
+        category: "Lógica básica",
+        difficulty: 1,
+        xp: 10
+      },
+      {
+        id: 2,
+        statement: "Si ningún pájaro es mamífero y algunos mamíferos pueden volar, ¿cuál es la conclusión correcta?",
+        options: [
+          "Algunos animales que vuelan no son pájaros",
+          "Todos los pájaros pueden volar",
+          "Ningún mamífero puede volar",
+          "Todos los animales que vuelan son pájaros"
+        ],
+        correctIndex: 0,
+        explanation: "Sabemos que algunos mamíferos vuelan y que ningún pájaro es mamífero, por lo que esos mamíferos voladores no son pájaros.",
+        category: "Silogismos",
+        difficulty: 2,
+        xp: 15
+      },
+      {
+        id: 3,
+        statement: "En una habitación hay 3 interruptores y en otra habitación hay 3 bombillas. Solo uno de los interruptores enciende una bombilla. ¿Cómo puedes determinar qué interruptor enciende cuál bombilla con solo una oportunidad de entrar a la habitación de las bombillas?",
+        options: [
+          "Encender el primer interruptor por 5 minutos, apagarlo y encender el segundo, luego entrar",
+          "Encender los tres interruptores simultáneamente y entrar",
+          "Encender un interruptor al azar y entrar",
+          "No se puede determinar con una sola entrada"
+        ],
+        correctIndex: 0,
+        explanation: "El interruptor que estuvo encendido dejará la bombilla caliente, el que está encendido tendrá la luz prendida, y el que nunca se tocó estará frío y apagado.",
+        category: "Problemas prácticos",
+        difficulty: 3,
+        xp: 20
+      },
+      {
+        id: 4,
+        statement: "Si A es mayor que B y B es mayor que C, ¿cuál es la relación entre A y C?",
+        options: [
+          "A es mayor que C",
+          "C es mayor que A",
+          "A es igual a C",
+          "No se puede determinar"
+        ],
+        correctIndex: 0,
+        explanation: "Por la propiedad transitiva de las desigualdades: Si A > B y B > C, entonces A > C.",
+        category: "Lógica matemática",
+        difficulty: 1,
+        xp: 10
+      },
+      {
+        id: 5,
+        statement: "Si todos los X son Y y ningún Z es Y, ¿qué podemos concluir sobre X y Z?",
+        options: [
+          "Ningún X es Z",
+          "Algunos X son Z",
+          "Todos los Z son X",
+          "X y Z son iguales"
+        ],
+        correctIndex: 0,
+        explanation: "Si todos X son Y y ningún Z es Y, entonces ningún X puede ser Z.",
+        category: "Silogismos",
+        difficulty: 2,
+        xp: 15
+      }
+    ]
+  };
+
+  // DOM Elements
+  const problemStatementEl = document.getElementById('problemStatement');
+  const problemImageEl = document.getElementById('problemImage');
+  const optionsContainerEl = document.getElementById('optionsContainer');
+  const checkBtnEl = document.getElementById('checkBtn');
+  const nextBtnEl = document.getElementById('nextBtn');
+  const hintBtnEl = document.getElementById('hintBtn');
+  const feedbackEl = document.getElementById('feedback');
+  
+  // User stats elements
+  const userLevelEl = document.getElementById('userLevel');
+  const currentLevelEl = document.getElementById('currentLevel');
+  const currentXPEl = document.getElementById('currentXP');
+  const nextLevelXPEel = document.getElementById('nextLevelXP');
+  const progressFillEl = document.getElementById('progressFill');
+  const statCorrectEl = document.getElementById('statCorrect');
+  const statAttemptsEl = document.getElementById('statAttempts');
+  const statStreakEl = document.getElementById('statStreak');
+  const statAccuracyEl = document.getElementById('statAccuracy');
+  const achievementsListEl = document.getElementById('achievementsList');
+  
+  // Initialize Pyodide
+  let pyodide;
+  async function initializePyodide() {
+    try {
+      pyodide = await loadPyodide({
+        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.23.4/full/"
+      });
+      
+      // Load numpy for more advanced problems (future use)
+      await pyodide.loadPackage("numpy");
+      
+      console.log("Pyodide initialized successfully");
+      
+      // Start the game once Pyodide is ready
+      loadUserData();
+      displayRandomProblem();
+    } catch (error) {
+      console.error("Error initializing Pyodide:", error);
+      // Fallback to pure JS if Pyodide fails
+      loadUserData();
+      displayRandomProblem();
+    }
+  }
+  
+  // Initialize the game
+  initializePyodide();
+  
+  // Load user data from localStorage
+  function loadUserData() {
+    const savedData = localStorage.getItem('logicGameUserData');
+    if (savedData) {
+      gameState.userData = JSON.parse(savedData);
+      updateUserStats();
+    }
+  }
+  
+  // Save user data to localStorage
+  function saveUserData() {
+    localStorage.setItem('logicGameUserData', JSON.stringify(gameState.userData));
+  }
+  
+  // Update all user stats displays
+  function updateUserStats() {
+    const ud = gameState.userData;
+    
+    // Level and XP
+    userLevelEl.textContent = ud.level;
+    currentLevelEl.textContent = ud.level;
+    currentXPEl.textContent = ud.xp;
+    nextLevelXPEel.textContent = ud.nextLevelXP;
+    
+    // Progress bar
+    const progressPercent = (ud.xp / ud.nextLevelXP) * 100;
+    progressFillEl.style.width = `${progressPercent}%`;
+    
+    // Stats
+    statCorrectEl.textContent = ud.correctAnswers;
+    statAttemptsEl.textContent = ud.totalAttempts;
+    statStreakEl.textContent = ud.currentStreak;
+    
+    // Accuracy (avoid division by zero)
+    const accuracy = ud.totalAttempts > 0 
+      ? Math.round((ud.correctAnswers / ud.totalAttempts) * 100)
+      : 0;
+    statAccuracyEl.textContent = `${accuracy}%`;
+    
+    // Achievements
+    updateAchievementsDisplay();
+    
+    // Save to localStorage
+    saveUserData();
+  }
+  
+  // Update achievements display
+  function updateAchievementsDisplay() {
+    const achievements = achievementsListEl.querySelectorAll('.achievement');
+    
+    achievements[0].classList.toggle('unlocked', gameState.userData.achievements.firstProblem);
+    achievements[1].classList.toggle('unlocked', gameState.userData.achievements.streak5);
+    achievements[2].classList.toggle('unlocked', gameState.userData.achievements.correct10);
+  }
+  
+  // Display a random problem
+  function displayRandomProblem() {
+    // Reset UI state
+    optionsContainerEl.innerHTML = '';
+    feedbackEl.className = 'feedback';
+    feedbackEl.textContent = '';
+    checkBtnEl.disabled = true;
+    nextBtnEl.disabled = true;
+    problemImageEl.style.display = 'none';
+    
+    // Select a random problem (could be improved to avoid repetition)
+    const randomIndex = Math.floor(Math.random() * gameState.problems.length);
+    gameState.currentProblem = gameState.problems[randomIndex];
+    gameState.selectedOption = null;
+    
+    // Display problem statement
+    problemStatementEl.textContent = gameState.currentProblem.statement;
+    
+    // Display options
+    gameState.currentProblem.options.forEach((option, index) => {
+      const optionBtn = document.createElement('button');
+      optionBtn.className = 'option-btn';
+      optionBtn.textContent = option;
+      optionBtn.dataset.index = index;
+      
+      optionBtn.addEventListener('click', () => selectOption(index));
+      
+      optionsContainerEl.appendChild(optionBtn);
+    });
+  }
+  
+  // Select an option
+  function selectOption(index) {
+    // Deselect all options
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      btn.classList.remove('selected');
+    });
+    
+    // Select the clicked option
+    gameState.selectedOption = index;
+    const selectedBtn = document.querySelector(`.option-btn[data-index="${index}"]`);
+    selectedBtn.classList.add('selected');
+    
+    // Enable check button
+    checkBtnEl.disabled = false;
+  }
+  
+  // Check the selected answer
+  function checkAnswer() {
+    if (gameState.selectedOption === null) return;
+    
+    // Disable check button
+    checkBtnEl.disabled = true;
+    
+    // Get all option buttons
+    const optionBtns = document.querySelectorAll('.option-btn');
+    
+    // Mark correct and incorrect answers
+    optionBtns.forEach((btn, index) => {
+      if (index === gameState.currentProblem.correctIndex) {
+        btn.classList.add('correct');
+      } else if (index === gameState.selectedOption) {
+        btn.classList.add('incorrect');
+      }
+    });
+    
+    // Update game stats
+    gameState.userData.totalAttempts++;
+    
+    const isCorrect = gameState.selectedOption === gameState.currentProblem.correctIndex;
+    
+    if (isCorrect) {
+      gameState.userData.correctAnswers++;
+      gameState.userData.currentStreak++;
+      
+      if (gameState.userData.currentStreak > gameState.userData.highestStreak) {
+        gameState.userData.highestStreak = gameState.userData.currentStreak;
+      }
+      
+      // Add XP
+      addXP(gameState.currentProblem.xp);
+      
+      // Show feedback
+      feedbackEl.className = 'feedback correct show';
+      feedbackEl.textContent = `¡Correcto! ${gameState.currentProblem.explanation}`;
+      
+      // Check achievements
+      checkAchievements();
+    } else {
+      gameState.userData.currentStreak = 0;
+      
+      feedbackEl.className = 'feedback incorrect show';
+      feedbackEl.textContent = `Incorrecto. La respuesta correcta es: ${gameState.currentProblem.options[gameState.currentProblem.correctIndex]}. ${gameState.currentProblem.explanation}`;
+    }
+    
+    // Enable next button
+    nextBtnEl.disabled = false;
+    
+    // Update stats display
+    updateUserStats();
+  }
+  
+  // Add XP and check for level up
+  function addXP(amount) {
+    gameState.userData.xp += amount;
+    
+    // Check for level up
+    if (gameState.userData.xp >= gameState.userData.nextLevelXP) {
+      gameState.userData.level++;
+      gameState.userData.xp -= gameState.userData.nextLevelXP;
+      gameState.userData.nextLevelXP = Math.floor(gameState.userData.nextLevelXP * 1.5); // Increase next level requirement
+      
+      // Show level up message
+      const levelUpFeedback = document.createElement('div');
+      levelUpFeedback.className = 'feedback correct show';
+      levelUpFeedback.textContent = `¡Nivel ${gameState.userData.level} alcanzado!`;
+      feedbackEl.insertAdjacentElement('afterend', levelUpFeedback);
+      
+      // Remove after 3 seconds
+      setTimeout(() => {
+        levelUpFeedback.remove();
+      }, 3000);
+    }
+  }
+  
+  // Check for unlocked achievements
+  function checkAchievements() {
+    const ud = gameState.userData;
+    let newAchievement = false;
+    
+    // First problem solved
+    if (!ud.achievements.firstProblem && ud.correctAnswers >= 1) {
+      ud.achievements.firstProblem = true;
+      newAchievement = true;
+    }
+    
+    // Streak of 5
+    if (!ud.achievements.streak5 && ud.currentStreak >= 5) {
+      ud.achievements.streak5 = true;
+      newAchievement = true;
+    }
+    
+    // 10 correct answers
+    if (!ud.achievements.correct10 && ud.correctAnswers >= 10) {
+      ud.achievements.correct10 = true;
+      newAchievement = true;
+    }
+    
+    // Show notification if new achievement unlocked
+    if (newAchievement) {
+      const achievementFeedback = document.createElement('div');
+      achievementFeedback.className = 'feedback correct show';
+      achievementFeedback.textContent = '¡Logro desbloqueado!';
+      feedbackEl.insertAdjacentElement('afterend', achievementFeedback);
+      
+      setTimeout(() => {
+        achievementFeedback.remove();
+      }, 3000);
+      
+      updateAchievementsDisplay();
+    }
+  }
+  
+  // Show hint
+  function showHint() {
+    if (!gameState.currentProblem) return;
+    
+    // Simple hint system - could be enhanced with Pyodide
+    let hint = "";
+    
+    switch(gameState.currentProblem.category) {
+      case "Lógica básica":
+        hint = "Piensa en las relaciones transitivas entre los elementos.";
+        break;
+      case "Silogismos":
+        hint = "Dibuja un diagrama de Venn para visualizar las relaciones.";
+        break;
+      case "Problemas prácticos":
+        hint = "Considera efectos secundarios como calor, sonido, etc.";
+        break;
+      case "Lógica matemática":
+        hint = "Recuerda las propiedades de las desigualdades.";
+        break;
+      default:
+        hint = "Lee cuidadosamente cada parte del enunciado.";
+    }
+    
+    feedbackEl.className = 'feedback hint show';
+    feedbackEl.textContent = `Pista: ${hint}`;
+  }
+  
+  // Event listeners
+  checkBtnEl.addEventListener('click', checkAnswer);
+  nextBtnEl.addEventListener('click', displayRandomProblem);
+  hintBtnEl.addEventListener('click', showHint);
+  
+  // Example of using Pyodide for a more complex problem (future enhancement)
+  async function solveWithPython(problemData) {
+    if (!pyodide) return null;
+    
+    try {
+      // Example: Use Python to generate or verify more complex logic problems
+      const result = await pyodide.runPythonAsync(`
+        def solve_problem():
+            # Python logic to analyze the problem
+            return "Solution generated by Python"
+            
+        solve_problem()
+      `);
+      
+      return result;
+    } catch (error) {
+      console.error("Python error:", error);
+      return null;
+    }
+  }
+  </script>
+</body>
+</html>
